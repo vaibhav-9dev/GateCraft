@@ -1,10 +1,119 @@
+
 {
-  "format": "gatecraft-lite",
   "version": 1,
-  "projectName": "Half Adder",
-  "components": [],
-  "wires": [],
-  "settings": {
-    "tickSpeed": 5
-  }
+  "name": "Half Adder",
+  "components": [
+    {
+      "id": "input_a",
+      "type": "TOGGLE",
+      "name": "A",
+      "x": 120,
+      "y": 150,
+      "value": 0
+    },
+    {
+      "id": "input_b",
+      "type": "TOGGLE",
+      "name": "B",
+      "x": 120,
+      "y": 280,
+      "value": 0
+    },
+    {
+      "id": "xor1",
+      "type": "XOR",
+      "name": "SUM",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "id": "and1",
+      "type": "AND",
+      "name": "CARRY",
+      "x": 380,
+      "y": 300
+    },
+    {
+      "id": "led_sum",
+      "type": "LED",
+      "name": "SUM LED",
+      "x": 620,
+      "y": 150
+    },
+    {
+      "id": "led_carry",
+      "type": "LED",
+      "name": "CARRY LED",
+      "x": 620,
+      "y": 300
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "component": "input_a",
+        "pin": "out"
+      },
+      "to": {
+        "component": "xor1",
+        "pin": "a"
+      }
+    },
+    {
+      "id": "w2",
+      "from": {
+        "component": "input_b",
+        "pin": "out"
+      },
+      "to": {
+        "component": "xor1",
+        "pin": "b"
+      }
+    },
+    {
+      "id": "w3",
+      "from": {
+        "component": "input_a",
+        "pin": "out"
+      },
+      "to": {
+        "component": "and1",
+        "pin": "a"
+      }
+    },
+    {
+      "id": "w4",
+      "from": {
+        "component": "input_b",
+        "pin": "out"
+      },
+      "to": {
+        "component": "and1",
+        "pin": "b"
+      }
+    },
+    {
+      "id": "w5",
+      "from": {
+        "component": "xor1",
+        "pin": "out"
+      },
+      "to": {
+        "component": "led_sum",
+        "pin": "in"
+      }
+    },
+    {
+      "id": "w6",
+      "from": {
+        "component": "and1",
+        "pin": "out"
+      },
+      "to": {
+        "component": "led_carry",
+        "pin": "in"
+      }
+    }
+  ]
 }
