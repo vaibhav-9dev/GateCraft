@@ -1,174 +1,837 @@
+
 # GateCraft Lite — Digital Logic Simulator
 
-A browser-based, digital-only schematic workbench built with **HTML5, CSS3, vanilla JavaScript, SVG and localStorage**. No frameworks, graph packages, or external runtime dependencies.
+A browser-based digital logic circuit simulator built using **HTML5, CSS3, Vanilla JavaScript, SVG, and localStorage**.
 
-## Project layout (flat files only)\nAll files are in one directory; there are no nested folders. `index.html` loads `gatecraft.css`, `engine.js`, and `app.js`. Example JSON files and test scripts are also kept beside the entrypoint.\n\n## Run locally
-Open `index.html` in a modern browser. For a local static server, run `python -m http.server 8000` from this directory and visit `http://localhost:8000`.
+GateCraft Lite provides a visual workspace for creating digital circuits, connecting logic gates, and simulating their behavior using a deterministic, double-buffered tick engine.
 
-## Included features
-- Fixed 20 px grid, SVG symbols, pins, orthogonal wires and signal-state colors.
-- AND, OR, NOT, XOR, Toggle Input and LED Output.
-- Click-to-place, drag-to-move, multi-select (Ctrl/Shift-click or drag rectangle), rotate, delete.
-- Output-pin → input-pin wiring; one driver per input; fan-out supported.
-- Run, pause, single-step and adjustable tick rate.
-- Double-buffered tick engine; no recursive `getOutput()` propagation.
-- Half-adder and cross-coupled SR-latch presets.
-- JSON import/export, local autosave, basic undo/redo and group copy/paste.
-- Floating-input and graph-integrity warnings.
+No frameworks, graph libraries, or external runtime dependencies are required.
 
-## Wiring
-Choose a part in the left library and click the board. Start a wire by clicking a component's output pin (right side), then finish on an input pin (left side). Click a wire to select it; Shift-click it or select it and press Delete to remove it. A source output can fan out to multiple destination inputs, but an input accepts only one driver.
+---
 
-## Simulation engine
-`engine.js` exports `GateCraftEngine.Engine`. On each `step(circuit)`:
-1. Snapshot all current wire values into `previous`.
-2. Resolve every component input from that snapshot.
-3. Evaluate every component output into `nextOutputs`.
-4. Derive all `nextWireValues`.
-5. Commit wire values only after all outputs have been evaluated.
+## 1. Project Structure
 
-Because no component recursively asks another component for its current output, cross-coupled feedback cannot cause a JavaScript call-stack overflow. This is a synchronous, discrete-tick logic model: feedback settles over successive ticks. The simple GateCraft Lite model uses `X` for unresolved/floating values. Toggle inputs are explicit sources.
+All project files are stored in one directory. No nested folders are required.
 
-## JSON format
+```text
+GateCraft-Lite/
+│
+├── index.html
+├── gatecraft.css
+├── engine.js
+├── app.js
+├── README.md
+├── tests.js
+├── MANUAL-TESTS.md
+│
+└── Example projects/
+    └── half-adder.json
+```
+
+### Main files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Application structure and interface |
+| `gatecraft.css` | Styling and workspace appearance |
+| `engine.js` | Digital logic evaluation engine |
+| `app.js` | Circuit editor and simulation controls |
+| `README.md` | Project documentation |
+| `tests.js` | Engine tests |
+| `MANUAL-TESTS.md` | Manual testing instructions |
+
+**Important:** The HTML must load the correct stylesheet filename. If your stylesheet is named `style.css` instead of `gatecraft.css`, update the reference in `index.html`.
+
+---
+
+## 2. Running the Application
+
+### Option 1: Open directly
+
+Open `index.html` in a modern browser.
+
+### Option 2: Run using Python
+
+Open a terminal in the project directory and execute:
+
+```bash
+python -m http.server 8000
+```
+
+Open:
+
+```text
+http://localhost:8000
+```
+
+---
+
+## 3. Features
+
+### Circuit editor
+
+- Fixed 20 px grid.
+- SVG-based circuit symbols.
+- Input and output pins.
+- Orthogonal wire connections.
+- Signal-state colors.
+- Component placement and movement.
+- Multi-component selection.
+- Component rotation.
+- Component deletion.
+- Component naming and inspection.
+
+### Supported components
+
+| Component | Description |
+|---|---|
+| AND | Logical AND gate |
+| OR | Logical OR gate |
+| NOR | Logical NOR gate |
+| NOT | Logical inverter |
+| XOR | Exclusive OR gate |
+| TOGGLE | Manual digital input |
+| LED | Digital output indicator |
+
+### Wiring system
+
+- Output-to-input connections.
+- One driver per input pin.
+- Multiple destinations per output.
+- Wire selection and deletion.
+- Automatic wire cleanup when deleting components.
+
+### Simulation
+
+- Run simulation.
+- Pause simulation.
+- Single-step execution.
+- Adjustable simulation speed.
+- Double-buffered evaluation.
+- Deterministic digital ticks.
+- Unknown logic state (`X`).
+- Feedback circuit support.
+
+### Project management
+
+- JSON import.
+- JSON export.
+- Local autosave.
+- Manual local save.
+- Undo and redo.
+- Component copy and paste.
+- Group duplication.
+
+---
+
+## 4. Wiring Instructions
+
+1. Select a component from the component library.
+2. Click an empty location on the workspace.
+3. Place additional components as required.
+4. Click the output pin on the right side of a component.
+5. Click the destination input pin on the left side.
+6. Connect the remaining gates and output LEDs.
+7. Press the Play button to start simulation.
+
+An output can connect to multiple inputs, but an individual input accepts only one driver.
+
+To remove a wire, Shift-click it or select it and press Delete.
+
+---
+
+## 5. Simulation Engine
+
+The simulation engine is implemented in `engine.js`.
+
+The engine is exposed through:
+
+```js
+window.GateCraftEngine = {
+  Engine,
+  evaluate,
+  clone
+};
+```
+
+The engine uses deterministic, double-buffered evaluation.
+
+Each simulation tick follows five stages:
+
+1. Snapshot all existing wire values into `previous`.
+2. Read component inputs from the previous tick.
+3. Evaluate all component outputs.
+4. Calculate the next wire values.
+5. Commit all wire values atomically.
+
+### Why double buffering?
+
+Without double buffering, a gate could read an output that another gate has already updated during the same simulation tick.
+
+This can make circuit behavior dependent on component iteration order.
+
+GateCraft avoids this by calculating every output before updating any wire.
+
+Feedback therefore propagates over successive ticks instead of recursively evaluating connected components.
+
+### Logic states
+
+| State | Meaning |
+|---|---|
+| `0` | LOW |
+| `1` | HIGH |
+| `X` | UNKNOWN |
+
+---
+
+## 6. Preset Circuits
+
+### Half Adder
+
+The Half Adder preset contains:
+
+- Two toggle inputs.
+- One XOR gate.
+- One AND gate.
+- Two LED outputs.
+
+Logic:
+
+```text
+SUM   = A XOR B
+CARRY = A AND B
+```
+
+### SR Latch
+
+The SR Latch preset contains:
+
+- SET input.
+- RESET input.
+- Two cross-coupled NOR gates.
+- Two output LEDs.
+
+The cross-coupled gates demonstrate feedback behavior using discrete simulation ticks.
+
+The NOR gates are evaluated directly by the engine.
+
+---
+
+## 7. JSON Project Format
+
+GateCraft uses a JSON-based project format.
+
+Example:
+
 ```json
 {
   "format": "gatecraft-lite",
   "version": 1,
   "projectName": "Half Adder",
   "components": [
-    {"id":"n1","type":"TOGGLE","x":100,"y":100,"rotation":0,"name":"A","inputs":[],"value":0}
+    {
+      "id": "n1",
+      "type": "TOGGLE",
+      "x": 100,
+      "y": 100,
+      "rotation": 0,
+      "name": "A",
+      "inputs": [],
+      "value": 0
+    }
   ],
-  "wires": [
-    {"id":"w1","from":{"component":"n1","pin":0},"to":{"component":"n2","pin":0},"value":"X"}
-  ],
-  "settings": {"tickSpeed":5}
+  "wires": [],
+  "settings": {
+    "tickSpeed": 5
+  }
 }
 ```
-Import validates format/version, unique IDs, component types and wire endpoint references before replacing the current board. Imported IDs are retained; the ID generator checks existing component and wire IDs before returning a new ID, preventing collisions.
 
-## Multi-selection
-Ctrl-click or Shift-click components to add/remove them from the selection. Drag on empty board space to marquee-select. Drag a selected component to move the selected group. Ctrl+C / Ctrl+V copies components and only internal wires; pasted components and wires receive fresh IDs and internal endpoints are remapped. Delete removes selected components and every wire attached to them.
+### Import validation
 
-## Shortcuts
-| Key | Action |
+The application validates:
+
+- Project format.
+- Project version.
+- Component records.
+- Component types.
+- Unique component and wire IDs.
+- Wire endpoint references.
+- Destination input pins.
+
+Imported component IDs are preserved.
+
+New IDs are generated by checking existing component and wire IDs to avoid collisions.
+
+---
+
+## 8. Multi-Selection
+
+GateCraft supports selecting and editing multiple components.
+
+- Ctrl-click or Shift-click to add or remove components.
+- Drag on empty workspace to select a group.
+- Drag selected components to move the group.
+- Ctrl+C to copy.
+- Ctrl+V to paste.
+- Ctrl+D to duplicate.
+- Delete to remove selected components.
+
+When copying components, only wires connecting two copied components are included.
+
+Pasted components and wires receive new IDs, and internal wire references are remapped.
+
+---
+
+## 9. Keyboard Shortcuts
+
+| Shortcut | Action |
 |---|---|
 | Delete / Backspace | Delete selection |
 | R | Rotate selection 90° |
-| Space | Run / pause |
-| Escape | Cancel placement or wire |
-| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Space | Run simulation |
+| Space while running | Pause simulation |
+| Escape | Cancel current operation |
+| Ctrl+Z | Undo |
+| Ctrl+Y | Redo |
 | Ctrl+S | Save locally |
-| Ctrl+D / Ctrl+C / Ctrl+V | Duplicate / copy / paste |
-| Middle mouse drag | Pan |
-| Mouse wheel | Zoom in / out |
+| Ctrl+D | Duplicate |
+| Ctrl+C | Copy |
+| Ctrl+V | Paste |
+| Middle mouse drag | Pan workspace |
+| Mouse wheel | Zoom |
 
-## Presets
-- **Half Adder:** A XOR B → SUM and A AND B → CARRY.
-- **SR Latch:** cross-coupled NOR topology (the lite evaluator represents this preset with inverted OR gates).
+---
 
 
-## Implementation walkthrough and design questions
+## 10. Implementation Walkthrough and Design Questions
 
-> **Function-name note:** The current implementation does not define a function literally named `stepSimulation`. The UI-level simulation tick function is `step()` in `app.js`; it delegates the logic evaluation to `engine.step(snapshot)` in `engine.js`. The walkthrough below uses those actual function and variable names.
+### Question 01 — Explain two simulation ticks of the SR latch. Why does double buffering matter?
 
-### Question 01 — Two simulation ticks of the SR latch
+The SR latch consists of two cross-coupled NOR gates, a SET input, and a RESET input.
 
-The SR-latch preset is built in `loadPreset("sr")` in `app.js`. It creates two toggle inputs (`s` and `r`) and two cross-coupled gates (`g1` and `g2`). The gates are stored as `OR` components with `invert: true`; immediately before evaluation, `step()` converts those snapshot components to `NOR`:
+The simulation uses previous wire values to calculate the next state. All outputs are calculated before wires are updated.
 
-```js
-function step() {
-  const snapshot = clone(circuit);
-  for (const c of snapshot.components) {
-    if (c.invert) c.type = "NOR";
+#### A. SR latch preset implementation
+
+The following code creates the SR latch preset in `app.js`.
+
+```javascript
+function loadPreset(name) {
+  if (isRunning()) return;
+
+  stop();
+  saveHistory();
+
+  circuit.components = [];
+  circuit.wires = [];
+  selected.clear();
+
+  if (name === "sr") {
+    const s = addComponent("TOGGLE", 100, 100, {
+      name: "SET"
+    });
+
+    const r = addComponent("TOGGLE", 100, 220, {
+      name: "RESET"
+    });
+
+    const g1 = addComponent("NOR", 300, 100, {
+      name: "NOR_TOP"
+    });
+
+    const g2 = addComponent("NOR", 300, 220, {
+      name: "NOR_BOTTOM"
+    });
+
+    const wire = (source, destination, pin = 0) => {
+      circuit.wires.push({
+        id: uid(),
+        from: {
+          component: source.id,
+          pin: 0
+        },
+        to: {
+          component: destination.id,
+          pin
+        },
+        value: "X"
+      });
+    };
+
+    wire(s, g1, 0);
+    wire(g2, g1, 1);
+    wire(r, g2, 0);
+    wire(g1, g2, 1);
+
+    circuit.projectName = "SR Latch";
   }
-  engine.step(snapshot);
-  // Copy the evaluated wire values and LED values back to the visible circuit.
+
+  render();
 }
 ```
 
-The logic itself is in `Engine.step(circuit)` in `engine.js`. For each tick it uses these buffers:
+#### B. Simulation tick implementation
 
-- `previous`: a `Map` containing the value of every wire at the start of the tick.
-- `pinValues`: the input values read from `previous`.
-- `nextOutputs`: the output calculated for every component.
-- `nextWireValues`: the value each wire should receive after this tick's calculations.
+This is the UI-level `step()` function in `app.js`.
 
-Assume SET is changed to `1` and RESET remains `0`. The SR latch begins with its feedback wires unresolved (`"X"`). Its state therefore settles over multiple discrete ticks:
+```javascript
+function step() {
+  const snapshot = clone(circuit);
 
-**Tick 1 — capture source values, feedback still unknown**
+  engine.step(snapshot);
 
-1. `step()` clones `circuit` into `snapshot` and changes the two `invert` gates in that snapshot to `NOR`.
-2. `Engine.step()` copies the current wire values into `previous`. At startup, the cross-coupled feedback wires are `"X"`.
-3. Each gate reads its inputs from `previous`, not from a wire that another gate has just updated. With an unknown feedback input, both NOR outputs remain `"X"`.
-4. `nextOutputs` contains SET toggle output `1`, RESET toggle output `0`, and `"X"` for both NOR gates.
-5. `nextWireValues` is built for every wire. The SET and RESET wires become `1` and `0`; the two feedback wires remain `"X"`.
-6. Only after all outputs are known does the engine commit `nextWireValues` into `wires`.
+  circuit.wires.forEach(w => {
+    const sw = snapshot.wires.find(
+      x => x.id === w.id
+    );
 
-**Tick 2 — the SET value reaches the upper NOR gate**
+    w.value = sw?.value ?? "X";
+  });
 
-1. A fresh `previous` map now contains SET=`1`, RESET=`0`, and both feedback wires=`"X"`.
-2. The upper NOR receives `[1, "X"]`, so its output is `0` (`NOR` is definitely low when any input is high).
-3. The lower NOR receives `[0, "X"]`, so its output remains `"X"` because the feedback input is still unresolved.
-4. `nextWireValues` is calculated for all wires and then committed together. The upper NOR's output wire becomes `0`; the lower output remains `"X"`.
-5. A following tick propagates that known `0` through the lower NOR, allowing the feedback pair to settle to a definite state.
+  circuit.components.forEach(c => {
+    const sc = snapshot.components.find(
+      x => x.id === c.id
+    );
 
-The visible `circuit` is updated by the `step()` wrapper after `engine.step(snapshot)` returns: it copies each evaluated wire value from `snapshot.wires` back to the matching live wire, then copies LED values and calls `render()`.
+    if (c.type === "LED") {
+      c.value = sc?.value ?? "X";
+    }
+  });
 
-**Why the second buffer matters:** If a gate wrote its new output directly into a shared wire while other gates were still being evaluated, a later gate in the component array could read that new value in the *same* tick. The result would depend on component iteration order. In a cross-coupled latch, one side could see the other side's new state while the other side sees an old state, creating an unintended same-tick propagation/race. The `previous` snapshot plus `nextOutputs`/`nextWireValues` makes every gate evaluate against the same start-of-tick state and commits the result atomically.
+  render();
 
-### Question 02 — Deleting a gate and preventing imported-ID collisions
+  setStatus(`Simulation tick ${engine.tick}`);
+}
+```
 
-The deletion path is `deleteSelected()` in `app.js`. For a gate with three connected wires, it performs these operations:
+#### C. Double-buffered engine implementation
 
-1. `saveHistory()` stores a deep copy of the current `circuit` in `undoStack` and calls `markDirty()` so the autosave is updated.
-2. `ids` is a `Set` containing the IDs of the selected component(s).
-3. `circuit.components = circuit.components.filter(...)` removes the selected gate records.
-4. `circuit.wires = circuit.wires.filter(...)` removes every wire whose `from.component` **or** `to.component` is in `ids`. Therefore all three wires attached to the deleted gate are removed, whether they enter or leave it. Wires between unrelated components are retained.
-5. `selected.clear()` removes the deleted gate from the selection state.
-6. `render()` clears and rebuilds the SVG wire and node layers from the updated `circuit`, updates component/wire counts, redraws the inspector, and runs `validate()`. The deleted gate and its three wires consequently disappear from the workspace, and dangling-wire validation is recalculated.
-7. The status line reports that the selected components and attached wires were deleted.
+The following code shows how `engine.js` calculates the next state.
 
-The deletion is also undoable because `saveHistory()` ran before modifying the circuit.
+```javascript
+step(circuit) {
+  const comps = circuit.components;
+  const wires = circuit.wires;
 
-**Imported IDs:** `importObject(data)` first calls `validateImport(data)`, which rejects missing or duplicate IDs and checks that every wire endpoint refers to an imported component. It then deep-clones the imported data into `circuit`, retaining the imported IDs.
+  // Buffer 1: previous wire values
+  const previous = new Map(
+    wires.map(w => [w.id, state(w.value)])
+  );
 
-New components and wires are assigned IDs by the `uid()` function in `app.js`:
+  const pinValues = new Map();
 
-```js
+  // Read all inputs from previous tick
+  for (const c of comps) {
+    (c.inputs || []).forEach((p, i) => {
+      const w = wires.find(
+        x =>
+          x.to.component === c.id &&
+          x.to.pin === i
+      );
+
+      pinValues.set(
+        c.id + ":" + i,
+        w ? previous.get(w.id) : "X"
+      );
+    });
+  }
+
+  // Buffer 2: calculate all outputs
+  const nextOutputs = new Map();
+
+  for (const c of comps) {
+    const ins = (c.inputs || []).map(
+      (_, i) => pinValues.get(c.id + ":" + i) ?? "X"
+    );
+
+    if (c.type === "TOGGLE") {
+      nextOutputs.set(c.id, c.value);
+    } else if (c.type === "LED") {
+      nextOutputs.set(c.id, null);
+    } else {
+      nextOutputs.set(c.id, evaluate(c.type, ins));
+    }
+  }
+
+  // Calculate all next wire values
+  const nextWireValues = new Map();
+
+  for (const w of wires) {
+    nextWireValues.set(
+      w.id,
+      nextOutputs.get(w.from.component) ?? "X"
+    );
+  }
+
+  // Atomic commit
+  for (const w of wires) {
+    w.value = nextWireValues.get(w.id);
+  }
+
+  // Update LED outputs
+  for (const c of comps) {
+    if (c.type === "LED") {
+      const w = wires.find(
+        x => x.to.component === c.id
+      );
+
+      c.value = w
+        ? nextWireValues.get(w.id)
+        : "X";
+    }
+  }
+
+  this.tick++;
+
+  this.history.push({
+    tick: this.tick,
+    values: Object.fromEntries(
+      wires.map(w => [w.id, w.value])
+    )
+  });
+
+  if (this.history.length > 2000) {
+    this.history.shift();
+  }
+
+  return this.history[this.history.length - 1];
+}
+```
+
+#### D. Two-tick explanation
+
+Assume SET = 1 and RESET = 0.
+
+**Tick 1**
+
+- The engine snapshots the previous wire values.
+- Both feedback wires initially contain `X`.
+- The upper and lower NOR gates evaluate using their previous inputs.
+- Both NOR outputs remain `X`.
+- SET and RESET values are propagated to their respective input wires.
+- All wire values are committed together.
+
+**Tick 2**
+
+- The upper NOR receives `[1, X]`.
+- Its output becomes `0`, because one input is HIGH.
+- The lower NOR receives `[0, X]`.
+- Its output remains `X`.
+- The next wire values are committed together.
+
+In subsequent ticks, the known output propagates through the feedback connection and the latch can settle.
+
+#### E. Why does double buffering matter?
+
+Without double buffering, one gate might update a wire before another gate has evaluated its inputs.
+
+This would allow the second gate to read a new value during the same tick.
+
+The simulation could then depend on the order in which components appear in the component array.
+
+Double buffering prevents this problem by ensuring:
+
+- Every gate reads previous-tick values.
+- Every output is calculated before any wire changes.
+- All wire updates happen atomically.
+- Feedback propagates consistently across successive ticks.
+
+---
+
+### Question 02 — How does deleting a gate remove its connected wires, and how are imported ID collisions prevented?
+
+#### A. Component deletion implementation
+
+The `deleteSelected()` function in `app.js` removes selected components and their connected wires.
+
+```javascript
+function deleteSelected() {
+  if (isRunning() || !selected.size) return;
+
+  saveHistory();
+
+  const ids = new Set(selected);
+
+  // Delete selected components
+  circuit.components = circuit.components.filter(
+    c => !ids.has(c.id)
+  );
+
+  // Delete all wires connected to selected components
+  circuit.wires = circuit.wires.filter(
+    w =>
+      !ids.has(w.from.component) &&
+      !ids.has(w.to.component)
+  );
+
+  selected.clear();
+
+  render();
+
+  setStatus(
+    "Selected components and attached wires deleted"
+  );
+}
+```
+
+#### B. How does deletion work?
+
+Suppose a gate has three connected wires.
+
+When the gate is selected and deleted:
+
+1. `saveHistory()` stores the previous circuit state.
+2. A Set stores the IDs of selected components.
+3. The component is removed from `circuit.components`.
+4. All wires connected to the component are removed from `circuit.wires`.
+5. The selection is cleared.
+6. `render()` redraws the workspace.
+7. The validation system checks the updated circuit.
+
+All three connected wires disappear, regardless of whether they enter or leave the gate.
+
+Unrelated components and wires remain unchanged.
+
+#### C. Unique ID generation
+
+The application uses the following `uid()` function.
+
+```javascript
 const uid = () => {
   let id;
+
   do {
-    id = "n" + Math.random().toString(36).slice(2, 9);
+    id = "n" +
+      Math.random().toString(36).slice(2, 9);
+
   } while (
     circuit.components.some(c => c.id === id) ||
     circuit.wires.some(w => w.id === id)
   );
+
   return id;
 };
 ```
 
-`addComponent()` uses `uid()` for a new component, and `addWire()` uses it for a new wire. Preset creation and copy/paste also call `uid()`. Because the generator checks both the current component IDs and wire IDs before returning an ID, it retries if a generated ID already exists—including IDs loaded from imported JSON. `validateImport()` also rejects duplicates already present inside the imported file.
+Before returning an ID, the function checks both component IDs and wire IDs.
 
-### Screenshots / recording for the repository
+If the generated ID already exists, another ID is generated.
 
-The README should show evidence captured from the running application, rather than illustrative mockups. Capture at least:
+This prevents newly created components and wires from accidentally reusing existing IDs.
 
-- **Workspace overview:** a circuit with connected gates and LEDs.
-- **Running simulation:** the same circuit while the RUNNING indicator is visible and the editing controls are locked.
-- **SR latch:** the cross-coupled NOR preset, ideally showing the SET/RESET controls and feedback wires.
+#### D. Import validation
 
-Save the captures as `gatecraft-overview.png`, `gatecraft-running.png`, and `gatecraft-sr-latch.png` in the repository root, then add them below this section with Markdown image links, for example:
+The `validateImport()` function checks imported project data.
+
+```javascript
+function validateImport(data) {
+  if (
+    !data ||
+    data.format !== "gatecraft-lite" ||
+    data.version !== 1 ||
+    !Array.isArray(data.components) ||
+    !Array.isArray(data.wires)
+  ) {
+    throw Error("Invalid project format");
+  }
+
+  const ids = new Set();
+
+  // Validate components
+  for (const c of data.components) {
+    if (
+      !c.id ||
+      ids.has(c.id) ||
+      !types[c.type] ||
+      !Number.isFinite(c.x) ||
+      !Number.isFinite(c.y) ||
+      !Array.isArray(c.inputs)
+    ) {
+      throw Error("Invalid component record");
+    }
+
+    ids.add(c.id);
+  }
+
+  // Validate wires
+  for (const w of data.wires) {
+    if (
+      !w.id ||
+      ids.has(w.id) ||
+      !ids.has(w.from?.component) ||
+      !ids.has(w.to?.component)
+    ) {
+      throw Error("Invalid wire reference");
+    }
+
+    const destination = data.components.find(
+      c => c.id === w.to.component
+    );
+
+    if (
+      !destination ||
+      !Number.isInteger(w.to.pin) ||
+      w.to.pin < 0 ||
+      w.to.pin >= destination.inputs.length
+    ) {
+      throw Error("Invalid destination pin");
+    }
+
+    ids.add(w.id);
+  }
+
+  return true;
+}
+```
+
+#### E. Importing a project
+
+After validation, the project is cloned into the active circuit.
+
+```javascript
+function importObject(data) {
+  if (isRunning()) {
+    throw Error("Pause simulation before importing");
+  }
+
+  validateImport(data);
+
+  stop();
+  saveHistory();
+
+  circuit = clone(data);
+
+  selected.clear();
+  selectedWire = null;
+
+  engine.reset();
+
+  render();
+  markDirty();
+
+  setStatus("Project imported successfully");
+}
+```
+
+#### F. Why is ID validation important?
+
+ID validation prevents:
+
+- Duplicate component IDs.
+- Duplicate wire IDs.
+- Wires referencing nonexistent components.
+- Invalid destination pins.
+- Accidental ID reuse after importing projects.
+
+Imported IDs are retained, while newly created components and wires receive fresh IDs through `uid()`.
+
+---
+
+## 11. Screenshots and Demonstration
+
+Capture screenshots directly from the running application.
+
+Recommended screenshots:
+
+1. `gatecraft-overview.png` — Circuit workspace with connected gates.
+2. `gatecraft-running.png` — Running simulation.
+3. `gatecraft-sr-latch.png` — Cross-coupled SR latch.
+
+Place the screenshots in the project root.
+
+Then add:
 
 ```md
 ![GateCraft workspace](gatecraft-overview.png)
-![GateCraft running state](gatecraft-running.png)
-![GateCraft SR latch preset](gatecraft-sr-latch.png)
+
+![GateCraft running simulation](gatecraft-running.png)
+
+![GateCraft SR latch](gatecraft-sr-latch.png)
 ```
 
-If you prefer a short screen recording, add `gatecraft-demo.mp4` to the repository and link it here. Do not commit a screenshot until it has been captured from the actual app; the filenames above are suggested capture names, not existing assets.
+Screenshots should be actual captures of the application, not illustrative mockups.
 
-## Tests
-Run `node tests.js` from the project root. The test runner covers gate truth tables and double-buffered engine stepping. Manual interaction checks are listed in `MANUAL-TESTS.md`.
+---
 
-## Known limitations
-This is the focused GateCraft Lite checkpoint implementation, not the full expanded GateCraft specification. It does not yet include JK/D/T flip-flops, counters, waveform canvas, truth-table UI, clock component, arbitrary multi-output ICs, zoom wheel, full command-based history for every gesture, or automated browser UI tests. The SR latch is a tick-based cross-coupled gate demonstration; it is not an event-driven HDL simulator. Screenshot/recording assets and deployment must be added by the repository owner after running it in their browser.
+## 12. Testing
+
+Run the test suite using:
+
+```bash
+node tests.js
+```
+
+The test suite should cover:
+
+- AND gate truth table.
+- OR gate truth table.
+- NOT gate truth table.
+- XOR gate truth table.
+- NOR gate truth table.
+- Unknown (`X`) logic propagation.
+- Double-buffered simulation.
+- Feedback circuit behavior.
+
+Manual testing instructions are available in:
+
+```text
+MANUAL-TESTS.md
+```
+
+---
+
+## 13. Known Limitations
+
+GateCraft Lite is a focused digital logic simulator.
+
+The current implementation does not include:
+
+- JK, D, or T flip-flops.
+- Counters.
+- Clock components.
+- Waveform visualization.
+- Truth-table interface.
+- Arbitrary multi-output integrated circuits.
+- HDL or transistor-level simulation.
+- Automated browser UI testing.
+
+The SR latch is a discrete-tick feedback demonstration, not a complete event-driven hardware description language simulator.
+
+Some advanced editing and history features may require further refinement.
+
+---
+
+## 14. Future Improvements
+
+Possible future additions include:
+
+- Digital clock component.
+- D flip-flop and JK flip-flop.
+- Seven-segment display.
+- Binary counters.
+- Waveform viewer.
+- Truth-table generator.
+- Circuit validation improvements.
+- More simulation controls.
+- Improved zoom and pan.
+- Automated browser testing.
+
+---
+
+## 15. Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript (ES6+)
+- SVG
+- Browser localStorage
+- JSON
+
+No external frameworks or runtime dependencies.
+
+---
+
+## License
+
+This project can be distributed with an appropriate open-source license selected by the project owner.
