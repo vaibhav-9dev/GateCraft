@@ -1,10 +1,119 @@
+
 {
-  "format": "gatecraft-lite",
   "version": 1,
-  "projectName": "SR Latch",
-  "components": [],
-  "wires": [],
-  "settings": {
-    "tickSpeed": 5
-  }
+  "name": "SR Latch (NOR)",
+  "components": [
+    {
+      "id": "set",
+      "type": "TOGGLE",
+      "name": "SET",
+      "x": 100,
+      "y": 150,
+      "value": 0
+    },
+    {
+      "id": "reset",
+      "type": "TOGGLE",
+      "name": "RESET",
+      "x": 100,
+      "y": 350,
+      "value": 0
+    },
+    {
+      "id": "nor_q",
+      "type": "NOR",
+      "name": "NOR Q",
+      "x": 390,
+      "y": 150
+    },
+    {
+      "id": "nor_qbar",
+      "type": "NOR",
+      "name": "NOR Qbar",
+      "x": 390,
+      "y": 350
+    },
+    {
+      "id": "led_q",
+      "type": "LED",
+      "name": "Q",
+      "x": 680,
+      "y": 150
+    },
+    {
+      "id": "led_qbar",
+      "type": "LED",
+      "name": "Qbar",
+      "x": 680,
+      "y": 350
+    }
+  ],
+  "wires": [
+    {
+      "id": "w_set",
+      "from": {
+        "component": "set",
+        "pin": "out"
+      },
+      "to": {
+        "component": "nor_q",
+        "pin": "a"
+      }
+    },
+    {
+      "id": "w_reset",
+      "from": {
+        "component": "reset",
+        "pin": "out"
+      },
+      "to": {
+        "component": "nor_qbar",
+        "pin": "a"
+      }
+    },
+    {
+      "id": "w_feedback_q",
+      "from": {
+        "component": "nor_q",
+        "pin": "out"
+      },
+      "to": {
+        "component": "nor_qbar",
+        "pin": "b"
+      }
+    },
+    {
+      "id": "w_feedback_qbar",
+      "from": {
+        "component": "nor_qbar",
+        "pin": "out"
+      },
+      "to": {
+        "component": "nor_q",
+        "pin": "b"
+      }
+    },
+    {
+      "id": "w_led_q",
+      "from": {
+        "component": "nor_q",
+        "pin": "out"
+      },
+      "to": {
+        "component": "led_q",
+        "pin": "in"
+      }
+    },
+    {
+      "id": "w_led_qbar",
+      "from": {
+        "component": "nor_qbar",
+        "pin": "out"
+      },
+      "to": {
+        "component": "led_qbar",
+        "pin": "in"
+      }
+    }
+  ]
 }
