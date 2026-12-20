@@ -1,0 +1,10 @@
+{
+  "format": "gatecraft-lite",
+  "version": 1,
+  "projectName": "Half Adder",
+  "components": [],
+  "wires": [],
+  "settings": {
+    "tickSpeed": 5
+  }
+}

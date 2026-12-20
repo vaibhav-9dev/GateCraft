@@ -1,0 +1,10 @@
+{
+  "format": "gatecraft-lite",
+  "version": 1,
+  "projectName": "SR Latch",
+  "components": [],
+  "wires": [],
+  "settings": {
+    "tickSpeed": 5
+  }
+}

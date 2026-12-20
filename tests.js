@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),vm=require("node:vm");
+const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+"/engine.js","utf8"),context);
+const {evaluate,Engine}=context.window.GateCraftEngine;
+assert.equal(evaluate("AND",[1,1]),1);assert.equal(evaluate("AND",[1,0]),0);
+assert.equal(evaluate("OR",[0,0]),0);assert.equal(evaluate("OR",[0,1]),1);
+assert.equal(evaluate("NOT",[0]),1);assert.equal(evaluate("NOR",[0,0]),1);assert.equal(evaluate("NOR",[1,"X"]),0);assert.equal(evaluate("XOR",[1,0]),1);assert.equal(evaluate("XOR",[1,1]),0);
+const c={components:[{id:"a",type:"TOGGLE",inputs:[],value:1},{id:"b",type:"TOGGLE",inputs:[],value:1},{id:"g",type:"XOR",inputs:["X","X"]},{id:"led",type:"LED",inputs:["X"],value:"X"}],wires:[{id:"w1",from:{component:"a"},to:{component:"g",pin:0},value:0},{id:"w2",from:{component:"b"},to:{component:"g",pin:1},value:0},{id:"w3",from:{component:"g"},to:{component:"led",pin:0},value:0}]};
+const engine=new Engine();engine.step(c);assert.equal(c.wires[0].value,1);assert.equal(c.wires[1].value,1);engine.step(c);assert.equal(c.wires[2].value,0);assert.equal(c.components[3].value,0);
+console.log("GateCraft engine tests passed.");

@@ -1,0 +1,93 @@
+{
+  "format": "gatecraft-lite",
+  "version": 1,
+  "projectName": "AND Gate",
+  "components": [
+    {
+      "id": "a",
+      "type": "TOGGLE",
+      "x": 100,
+      "y": 100,
+      "rotation": 0,
+      "name": "A",
+      "inputs": [],
+      "value": 0
+    },
+    {
+      "id": "b",
+      "type": "TOGGLE",
+      "x": 100,
+      "y": 200,
+      "rotation": 0,
+      "name": "B",
+      "inputs": [],
+      "value": 0
+    },
+    {
+      "id": "g",
+      "type": "AND",
+      "x": 300,
+      "y": 150,
+      "rotation": 0,
+      "name": "AND1",
+      "inputs": [
+        "X",
+        "X"
+      ],
+      "value": "X"
+    },
+    {
+      "id": "l",
+      "type": "LED",
+      "x": 500,
+      "y": 150,
+      "rotation": 0,
+      "name": "LED1",
+      "inputs": [
+        "X"
+      ],
+      "value": "X"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "component": "a",
+        "pin": 0
+      },
+      "to": {
+        "component": "g",
+        "pin": 0
+      },
+      "value": "X"
+    },
+    {
+      "id": "w2",
+      "from": {
+        "component": "b",
+        "pin": 0
+      },
+      "to": {
+        "component": "g",
+        "pin": 1
+      },
+      "value": "X"
+    },
+    {
+      "id": "w3",
+      "from": {
+        "component": "g",
+        "pin": 0
+      },
+      "to": {
+        "component": "l",
+        "pin": 0
+      },
+      "value": "X"
+    }
+  ],
+  "settings": {
+    "tickSpeed": 5
+  }
+}

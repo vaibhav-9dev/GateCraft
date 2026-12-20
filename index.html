@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GateCraft Lite — Digital Logic Workbench</title>
+<link rel="stylesheet" href="gatecraft.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">G</span><div><b>GATECRAFT</b><small>DIGITAL WORKBENCH</small></div></div>
+  <div class="toolbar">
+    <button id="newBtn" title="New board">New</button><button id="saveBtn" title="Save JSON">Save</button>
+    <button id="exportBtn" title="Export JSON">Export JSON</button><button id="importBtn" title="Import JSON">Import</button>
+    <button id="undoBtn" title="Undo">↶</button><button id="redoBtn" title="Redo">↷</button>
+    <span class="sep"></span><button id="playBtn" class="primary">▶ Run</button><button id="pauseBtn">Ⅱ Pause</button><button id="stepBtn">Step</button>
+    <label class="speed">TICK <input id="speedInput" type="range" min="1" max="20" value="5"><output id="speedOut">5/s</output></label>
+  </div>
+  <div class="project-state"><span id="runState" class="state-dot"></span><strong id="runLabel" class="run-label">STOPPED</strong><span id="dirtyState">SAVED</span></div>
+</header>
+<main class="layout">
+  <aside class="library">
+    <div class="panel-head">COMPONENTS <span>01</span></div>
+    <p class="hint">Select a part, then click the board.</p>
+    <div class="part-group"><h3>LOGIC GATES</h3>
+      <button class="part" data-type="AND"><span class="part-symbol">∧</span> AND</button>
+      <button class="part" data-type="OR"><span class="part-symbol">≥1</span> OR</button>
+      <button class="part" data-type="NOT"><span class="part-symbol">¬</span> NOT</button>
+      <button class="part" data-type="XOR"><span class="part-symbol">=1</span> XOR</button>
+    </div>
+    <div class="part-group"><h3>INPUT / OUTPUT</h3>
+      <button class="part" data-type="TOGGLE"><span class="part-symbol">◉</span> Toggle Input</button>
+      <button class="part" data-type="LED"><span class="part-symbol">●</span> LED Output</button>
+    </div>
+    <div class="part-group"><h3>PRESETS</h3>
+      <button class="part preset" id="halfAdderBtn">＋ Half Adder</button>
+      <button class="part preset" id="srLatchBtn">＋ SR Latch</button>
+    </div>
+    <div class="library-foot">FIXED GRID · 20 PX</div>
+  </aside>
+  <section class="workarea">
+    <div class="canvas-head"><div><b id="boardName">Untitled Circuit</b><span class="crumb"> / SCHEMATIC</span></div><div class="canvas-tools"><span id="toolMode">SELECT</span><button id="zoomOutBtn" title="Zoom out">−</button><button id="zoomLabel" class="zoom-label" disabled>100%</button><button id="zoomInBtn" title="Zoom in">+</button><button id="fitBtn" title="Fit board">Fit</button><button id="clearBtn">Clear</button></div></div>
+    <div id="boardWrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Digital circuit schematic">
+        <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e1e7f1" stroke-width="1"/></pattern></defs>
+        <rect id="gridRect" width="100%" height="100%" fill="url(#grid)"/>
+        <g id="viewport"><g id="wireLayer"></g><g id="nodeLayer"></g><g id="previewLayer"></g></g>
+      </svg>
+      <div class="empty-hint" id="emptyHint"><b>SCHEMATIC IS EMPTY</b><span>Choose a component from the library, then click to place it.</span></div>
+    </div>
+    <div class="statusbar"><span id="statusMessage">Ready · Select a component to begin</span><span id="counts">0 COMPONENTS · 0 WIRES</span></div>
+  </section>
+  <aside class="inspector">
+    <div class="panel-head">INSPECTOR <span>02</span></div>
+    <div id="inspectorContent" class="inspector-content"><div class="inspector-empty">Select a component to inspect its properties.</div></div>
+    <div class="panel-head validation-head">VALIDATION <span>03</span></div>
+    <div id="validation" class="validation"><div class="validation-item ok">✓ Circuit graph ready</div></div>
+  </aside>
+</main>
+<footer class="footer"><span>GATECRAFT LITE <i>v1.0</i></span><span>VANILLA JS · SVG SCHEMATIC · DOUBLE-BUFFERED TICKS</span><span>LOCAL PROJECT</span></footer>
+<input id="fileInput" type="file" accept="application/json,.json" hidden>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>
